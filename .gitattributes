@@ -1,0 +1,110 @@
+# Auto detect text files and perform CRLF normalization
+* text=auto
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+class Book {
+public:
+    string title;
+    string author;
+    bool isBorrowed;
+
+    Book(string t, string a) : title(t), author(a), isBorrowed(false) {}
+
+    void display() {
+        cout << title << " by " << author << " [" << (isBorrowed ? "Borrowed" : "Available") << "]" << endl;
+    }
+};
+
+class Library {
+private:
+    vector<Book> books;
+
+public:
+    void addBook(string title, string author) {
+        books.emplace_back(title, author);
+        cout << "Book '" << title << "' added successfully." << endl;
+    }
+
+    void displayBooks() {
+        cout << "\nBooks in Library:\n";
+        if (books.empty()) {
+            cout << "No books available." << endl;
+        }
+        for (size_t i = 0; i < books.size(); ++i) {
+            cout << (i + 1) << ". ";
+            books[i].display();
+        }
+    }
+
+    void borrowBook(string title) {
+        for (auto &book : books) {
+            if (book.title == title && !book.isBorrowed) {
+                book.isBorrowed = true;
+                cout << "You have borrowed '" << title << "'." << endl;
+                return;
+            }
+        }
+        cout << "Book '" << title << "' is not available." << endl;
+    }
+
+    void returnBook(string title) {
+        for (auto &book : books) {
+            if (book.title == title && book.isBorrowed) {
+                book.isBorrowed = false;
+                cout << "You have returned '" << title << "'." << endl;
+                return;
+            }
+        }
+        cout << "Book '" << title << "' was not borrowed from here." << endl;
+    }
+};
+
+int main() {
+    Library library;
+    int choice;
+    string title, author;
+
+    while (true) {
+        cout << "\n--- Library Management System ---\n";
+        cout << "1. Add Book\n";
+        cout << "2. Display Books\n";
+        cout << "3. Borrow Book\n";
+        cout << "4. Return Book\n";
+        cout << "5. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+        cin.ignore(); // clear newline from input
+
+        switch (choice) {
+            case 1:
+                cout << "Enter book title: ";
+                getline(cin, title);
+                cout << "Enter book author: ";
+                getline(cin, author);
+                library.addBook(title, author);
+                break;
+            case 2:
+                library.displayBooks();
+                break;
+            case 3:
+                cout << "Enter book title to borrow: ";
+                getline(cin, title);
+                library.borrowBook(title);
+                break;
+            case 4:
+                cout << "Enter book title to return: ";
+                getline(cin, title);
+                library.returnBook(title);
+                break;
+            case 5:
+                cout << "Exiting Library Management System. Goodbye!\n";
+                return 0;
+            default:
+                cout << "Invalid choice. Please try again.\n";
+        }
+    }
+    return 0;
+}
